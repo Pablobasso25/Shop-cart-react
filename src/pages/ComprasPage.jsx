@@ -1,31 +1,32 @@
-import { useEffect, useState } from "react";
+import { useContext } from "react";
 import { Card } from "../components/Card";
+import { ProductosContext } from "../context/ProductosContext";
+import { CarritoContext } from "../context/CarritoContext";
 
 export const ComprasPage = () => {
-  const [productos, setProductos] = useState([]);
+  const { productos } = useContext(ProductosContext);
 
-  const fetchProductos = async () => {
-    const response = await fetch("https://fakestoreapi.com/products");
-    const data = await response.json();
-    console.log(data);
+  const { agregarCompra, eliminarCompra } = useContext(CarritoContext);
 
-    setProductos(data);
+  const handleAgregar = (compra) => {
+    agregarCompra(compra);
   };
-
-  useEffect(() => {
-    fetchProductos();
-  }, []);
-
+  const handleQuitar = (id) => {
+    eliminarCompra(id);
+  };
   return (
     <>
       <h2>Productos destacados</h2>
       <hr />
       {productos.map((producto) => (
         <Card
+          key={producto.id}
           imagen={producto.image}
           titulo={producto.title}
           descripcion={producto.description}
           precio={producto.price}
+          handleAgregar={() => handleAgregar(producto)}
+          handleQuitar={() => handleQuitar(producto.id)}
         ></Card>
       ))}
     </>
